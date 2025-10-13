@@ -194,6 +194,10 @@ CONTAINS
        ! Wind speed at 10 m altitude [m/s]
        W10M = SQRT( ExtState%U10M%Arr%Val(I,J)**2                            &
                   + ExtState%V10M%Arr%Val(I,J)**2                           )
+       
+       ! limit W10M to a minimium of 5 m/s to avoid overestimation of fluxes
+       ! from CARPENTER et al. (2013) (per. comm.)
+       IF ( W10M .LE. 5.0d0  ) W10M = 5.0d0
 
 !%%% Comment out unused code (bmy, 09 Mar 2022)
 !%%%!       ! Sea surface temperature in Celcius
@@ -213,7 +217,7 @@ CONTAINS
 !%%%!       IODIDE = ( (0.225d0 * ( (SST)**2d0) )  + 19d0 )  / 1d9
 
        ! SST dependence of iodide - Macdonald et al. 2014
-       IODIDE = ExtState%IODIDE%Arr%Val(I,J)
+       IODIDE = 1.46d6 * EXP( (-9134d0/SST) )
 
        ! Get O3 concentration at the surface ( in mol/mol )
        ! ExtState%O3 is in units of kg/kg dry air
@@ -236,8 +240,9 @@ CONTAINS
        ! Then convert this to kg/m2/s
        !---------------------------------------------------------------------
        IF ( Inst%CalcI2 ) THEN
-           EMIS_I2 = 4.2e-19*(IODIDE**1.5)*(O3_CONC**0.73)*(EXP(0.011*SST))* &
-                     ((W10M+3.1)/7.2)*EXP(-1*((W10M+3.1)/7.2)**2)
+           EMIS_I2 = ( O3_CONC * (IODIDE**1.3d0) *                           &
+               ( ( 1.74d9 - ( 6.54d8*LOG( W10M ) )   ) )/                    &
+                     24d0/60d0/60d0/1d9*MWT_I2 )
 
           ! If parametsation results in negative ( W10 too high )
           ! flux set to zero
@@ -257,9 +262,10 @@ CONTAINS
        !---------------------------------------------------------------------
        IF ( Inst%CalcHOI ) THEN
 
-          EMIS_HOI = 690.0e-13*(IODIDE**0.64)*(O3_CONC**0.92)*              &
-                     (EXP(-0.034*SST))*((W10M+6.2)/12.0)*                   &
-                      EXP(-1*((W10M+6.2)/12.0)**2)
+          EMIS_HOI = O3_CONC *                                              &
+             ( ( 4.15d5 * ( SQRT(IODIDE)/ W10M ) ) -                         &
+             ( 20.6 / W10M ) - ( 2.36d4  * SQRT(IODIDE) ) ) /                &
+                      24d0/60d0/60d0/1d9*MWT_HOI
 
           ! If parametsation results in negative ( W10 too high )
           ! flux set to zero
