@@ -150,6 +150,9 @@ MODULE HCOX_STATE_MOD
      TYPE(ExtDat_2R),  POINTER :: FRLAND      ! land fraction [-]
      TYPE(ExtDat_2R),  POINTER :: FROCEAN     ! ocean fraction [-]
      TYPE(ExtDat_2R),  POINTER :: FRSEAICE    ! sea ice fraction [-]
+     TYPE(ExtDat_2R),  POINTER :: ISEAICE    ! sea ice fraction [-]
+     TYPE(ExtDat_2R),  POINTER :: ISEASST    ! sea ice fraction [-]
+     TYPE(ExtDat_2R),  POINTER :: SALINITY    ! sea salinity [-]
      TYPE(ExtDat_2R),  POINTER :: QV2M        ! 2m specific humidity [-]
      TYPE(ExtDat_2R),  POINTER :: FRLAKE      ! lake fraction [-]
      TYPE(ExtDat_2R),  POINTER :: FRLANDIC    ! land ice fraction [-]
@@ -161,6 +164,7 @@ MODULE HCOX_STATE_MOD
      TYPE(ExtDat_2I),  POINTER :: TropLev     ! Tropopause level [1]
      TYPE(ExtDat_2R),  POINTER :: FLASH_DENS  ! Lightning flash density [#/km2/s]
      TYPE(ExtDat_2R),  POINTER :: CONV_DEPTH  ! Convective cloud depth [m]
+     TYPE(ExtDat_2R),  POINTER :: IODIDE      ! Surface I- concentration [nM]
      INTEGER,          POINTER :: PBL_MAX     ! Max height of PBL [level]
      TYPE(ExtDat_3R),  POINTER :: CNV_MFC     ! Convective cloud mass flux [kg/m2/s]
      TYPE(ExtDat_3R),  POINTER :: FRAC_OF_PBL ! Fraction of grid box in PBL
@@ -640,6 +644,31 @@ CONTAINS
         RETURN
     ENDIF
 
+    CALL ExtDat_Init ( ExtState%IODIDE, RC )
+    IF ( RC /= HCO_SUCCESS ) THEN
+        CALL HCO_ERROR( 'ERROR 51', RC, THISLOC=LOC )
+        RETURN
+    ENDIF
+
+    CALL ExtDat_Init ( ExtState%ISEAICE, RC )
+    IF ( RC /= HCO_SUCCESS ) THEN
+        CALL HCO_ERROR( 'ERROR 51', RC, THISLOC=LOC )
+        RETURN
+    ENDIF
+
+    CALL ExtDat_Init ( ExtState%ISEASST, RC )
+    IF ( RC /= HCO_SUCCESS ) THEN
+        CALL HCO_ERROR( 'ERROR 51', RC, THISLOC=LOC )
+        RETURN
+    ENDIF
+
+    CALL ExtDat_Init ( ExtState%SALINITY, RC )
+    IF ( RC /= HCO_SUCCESS ) THEN
+        CALL HCO_ERROR( 'ERROR 51', RC, THISLOC=LOC )
+        RETURN
+    ENDIF
+
+
     ! Return w/ success
     RC = HCO_SUCCESS
 
@@ -730,6 +759,10 @@ CONTAINS
        CALL ExtDat_Cleanup( ExtState%BYNCY      )
        CALL ExtDat_Cleanup( ExtState%LFR        )
        CALL ExtDat_Cleanup( ExtState%TropLev    )
+       CALL ExtDat_Cleanup( ExtState%IODIDE     )
+       CALL ExtDat_Cleanup( ExtState%ISEAICE    )
+       CALL ExtDat_Cleanup( ExtState%ISEASST    )
+       CALL ExtDat_Cleanup( ExtState%SALINITY   )
 
        ExtState%DRYCOEFF   => NULL()
        ExtState%PBL_MAX    => NULL()

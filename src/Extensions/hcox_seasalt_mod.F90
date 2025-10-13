@@ -365,7 +365,7 @@ CONTAINS
        !SCALE = 1.0d0
 
        ! Apply to only the open ocean fraction of the gridbox (Huang 06/12/20)
-       FROPEN = ExtState%FROCEAN%Arr%Val(I,J)-ExtState%FRSEAICE%Arr%Val(I,J)
+       FROPEN = ExtState%FROCEAN%Arr%Val(I,J)-ExtState%ISEAICE%Arr%Val(I,J)
        IF ( FROPEN < 0d0 ) FROPEN = 0d0
 
        ! Eventually apply wind scaling factor.
@@ -375,7 +375,7 @@ CONTAINS
        ! huang, 04/09/20: Add blowing snow emissions over sea ice
        !----------------------------------------------------------------
        IF ( Inst%EmitSnowSS ) THEN
-         IF ( ExtState%FRSEAICE%Arr%Val(I,J) > 0d0 )THEN
+         IF ( ExtState%ISEAICE%Arr%Val(I,J) > 0d0 )THEN
           ! Friction velocity [m/s]
           FRICTVEL = ExtState%USTAR%Arr%Val(I,J)
           ! Convert specific humidity [g H2O/kg air] to water vapor mixing ratio [v/v]
@@ -439,7 +439,7 @@ CONTAINS
           IF ( HcoState%Grid%YEDGE%Val(I,J) .ge. 0 ) SLNT_FYI = Inst%NSLNT_FYI
           IF ( HcoState%Grid%YEDGE%Val(I,J) .ge. 0 ) SLNT_MYI = Inst%NSLNT_MYI
           ! Sea ice fraction that is first year
-          FRFIRST = ExtState%FRSEAICE%Arr%Val(I,J) - MULTI(I,J)
+          FRFIRST = ExtState%ISEAICE%Arr%Val(I,J) - MULTI(I,J)
           IF ( FRFIRST < 0d0 ) FRFIRST = 0d0
           ! Apply FYI salinity to FYI seaice fraction and MYI salinity to MYI fraction
           !SLNT =  SLNT_FYI * FRFIRST + SLNT_MYI * MULTI(I,J)
