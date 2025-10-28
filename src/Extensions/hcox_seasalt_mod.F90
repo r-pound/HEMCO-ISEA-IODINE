@@ -1512,6 +1512,7 @@ CONTAINS
     ExtState%V10M%DoUse     = .TRUE.
     ExtState%FROCEAN%DoUse  = .TRUE.
     ExtState%FRSEAICE%DoUse = .TRUE.
+    ExtState%ISEAICE%DoUse  = .TRUE.
 
     ! for blowing snow 
     IF ( Inst%EmitSnowSS ) THEN
